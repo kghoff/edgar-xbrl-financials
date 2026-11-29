@@ -324,6 +324,13 @@ const BALANCE_TAXONOMY = [
     'EmployeeRelatedLiabilitiesCurrent',
     'AccruedSalariesCurrent',
   ]},
+  // Accrued salaries and benefits on their own: first-tag-wins above drops them when a company prints both lines
+  // (SFM FY2025: accrued liabilities 304,419 and accrued salaries and benefits 96,017). Additive: accrued_liabilities
+  // and the totals derived from it are unchanged; a consumer that adds both must check accrued_liabilities' tag.
+  { field: 'employee_related_liabilities', unit: 'USD', tags: [
+    'EmployeeRelatedLiabilitiesCurrent',
+    'AccruedSalariesCurrent',
+  ]},
   { field: 'short_term_debt', unit: 'USD', tags: [
     'DebtCurrent',
     'ShortTermBorrowings',
@@ -1970,7 +1977,7 @@ export async function fetchEdgarStatements(ticker, options = {}) {
 
   // Include split count + version + industry type in cache key.
   // v8: FY label offset for Jan/Feb companies, interest expense gate on debt sanity check, normalized opex
-  const cacheKey = `edgar-statements:v10:${ticker.toUpperCase()}:s${splits.length}:${version}:${industryType}`;
+  const cacheKey = `edgar-statements:v11:${ticker.toUpperCase()}:s${splits.length}:${version}:${industryType}`;
   const cached = await cacheGetAsync(cacheKey);
   if (cached) return cached;
 
