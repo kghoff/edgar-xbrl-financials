@@ -718,6 +718,11 @@ const CASHFLOW_TAXONOMY = [
 ];
 
 // Layer 2/3 disconnected — use raw Layer 1 taxonomies only
+// The output's schema version: bump when a field is added or its meaning changes. It keys the cache and is written
+// into getFinancials' result (schemaVersion), so a consumer can tell a file written before a change (11: the
+// employee_related_liabilities field) and refetch it rather than read a missing field as "the company has none".
+export const SCHEMA_VERSION = 11;
+
 const AUG_INCOME = INCOME_TAXONOMY;
 const AUG_BALANCE = BALANCE_TAXONOMY;
 const AUG_CASHFLOW = CASHFLOW_TAXONOMY;
@@ -1977,7 +1982,7 @@ export async function fetchEdgarStatements(ticker, options = {}) {
 
   // Include split count + version + industry type in cache key.
   // v8: FY label offset for Jan/Feb companies, interest expense gate on debt sanity check, normalized opex
-  const cacheKey = `edgar-statements:v11:${ticker.toUpperCase()}:s${splits.length}:${version}:${industryType}`;
+  const cacheKey = `edgar-statements:v${SCHEMA_VERSION}:${ticker.toUpperCase()}:s${splits.length}:${version}:${industryType}`;
   const cached = await cacheGetAsync(cacheKey);
   if (cached) return cached;
 

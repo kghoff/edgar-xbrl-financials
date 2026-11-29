@@ -6,6 +6,7 @@ import './secClient.js';
 import {
   fetchEdgarStatements,
   fetchEdgarQuarterly,
+  SCHEMA_VERSION,
 } from './edgarFinancials.js';
 import { fetchCompanyInfo } from './edgar.js';
 
@@ -15,7 +16,7 @@ import { fetchCompanyInfo } from './edgar.js';
  * @param {string} ticker  e.g. "AAPL"
  * @param {object} [options]
  * @param {'restated'|'original'} [options.version='restated']
- * @returns {Promise<object>} { ticker, companyName, industryType, years, annual, quarterly, ttm, provenance }
+ * @returns {Promise<object>} { schemaVersion, ticker, companyName, industryType, years, annual, quarterly, ttm, provenance }
  */
 export async function getFinancials(ticker, options = {}) {
   const [statements, quarterly, info] = await Promise.all([
@@ -29,6 +30,7 @@ export async function getFinancials(ticker, options = {}) {
   }
 
   return {
+    schemaVersion: SCHEMA_VERSION,
     ticker: ticker.toUpperCase(),
     companyName: info?.name || ticker.toUpperCase(),
     industryType: statements.industryType,
@@ -45,5 +47,5 @@ export async function getFinancials(ticker, options = {}) {
 }
 
 // Re-export the raw engine functions for advanced users.
-export { fetchEdgarStatements, fetchEdgarQuarterly } from './edgarFinancials.js';
+export { fetchEdgarStatements, fetchEdgarQuarterly, SCHEMA_VERSION } from './edgarFinancials.js';
 export { fetchCompanyInfo, lookupCIK } from './edgar.js';

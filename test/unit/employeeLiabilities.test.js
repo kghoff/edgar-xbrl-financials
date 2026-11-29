@@ -25,3 +25,10 @@ describe('employee-related liabilities', () => {
     expect(year(s, 'employee_related_liabilities')).toBe(5000000);
   });
 });
+
+describe('schema version', () => {
+  it('is 11 since employee_related_liabilities, so files written before it can be told apart and refetched', async () => {
+    const { SCHEMA_VERSION } = await import('../../src/edgarFinancials.js');
+    expect(SCHEMA_VERSION).toBe(11);
+  });
+});
