@@ -49,10 +49,19 @@ data.provenance.income[2025].revenues; // { tag, layer, derived, confidence, for
 data.industryType;                   // 'standard' | 'bank' | 'reit' | 'insurance'
 ```
 
-Returned object: `{ ticker, companyName, industryType, years, annual, quarterly,
+Returned object: `{ schemaVersion, ticker, companyName, industryType, years, annual, quarterly,
 ttm, provenance }`. `annual`/`provenance` are keyed `[year][field]`; `quarterly`
 is keyed `[fiscalYear][quarter]`. Field names are snake_case (`revenues`,
-`net_income_loss`, `operating_cash_flow`, …).
+`net_income_loss`, `operating_cash_flow`, …). Fields with no data are left out.
+
+`schemaVersion` (currently 11) goes up when a field is added or changes meaning, so a
+consumer holding an older saved file can refetch rather than read a missing field as
+"the company has none". 11 added `employee_related_liabilities` (accrued salaries and
+benefits on their own line). Two conventions to know when rebuilding a balance sheet:
+`property_plant_equipment` includes operating-lease right-of-use assets when both are
+reported (Morningstar's Net PPE), and `accrued_liabilities` falls back to the employee
+tags when a company prints no other accruals (check its `provenance` tag before adding
+`employee_related_liabilities`).
 
 ## How it works
 
